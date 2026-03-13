@@ -1,0 +1,39 @@
+services:
+  order-service:
+    build: .
+    container_name: order-service-app
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DATABASE_URL=jdbc:postgresql://postgres:5432/pet_service
+      - DATABASE_USER=${DB_USER}
+      - DATABASE_PASS=${DB_PASS}
+
+      - MINIO_URL=http://minio:9000
+      - MINIO_USER=${MINIO_USER}
+      - MINIO_PASS=${MINIO_PASS}
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: pet-service-db
+    environment:
+      POSTGRES_DB: pet_service
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+
